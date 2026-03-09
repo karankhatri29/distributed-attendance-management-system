@@ -1,0 +1,10 @@
+com\attendance\controller\AdminController.class
+com\attendance\repository\AttendanceRepository.class
+com\attendance\controller\UserController.class
+com\attendance\model\Attendance.class
+com\attendance\service\AttendanceService.class
+com\attendance\AttendanceApplication.class
+com\attendance\model\User.class
+com\attendance\repository\UserRepository.class
+com\attendance\controller\KioskController.class
+com\attendance\controller\RootController.class

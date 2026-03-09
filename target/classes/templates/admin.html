@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="dashboard">
+    <h2>Admin Dashboard</h2>
+    <div id="adminForm" class="form-container">
+        <div class="input-row">
+            <label>Kiosk ID:</label>
+            <input type="text" id="kioskId" placeholder="e.g. kiosk1" required>
+        </div>
+        
+        <div class="input-row">
+            <label>From:</label>
+            <input type="datetime-local" id="fromTime" required>
+        </div>
+
+        <div class="input-row">
+            <label>To:</label>
+            <input type="datetime-local" id="toTime" required>
+        </div>
+
+        <button type="button" onclick="fetchRecords()">Fetch Records</button>
+    </div>
+
+    <div class="records">
+        <h3>Attendance History:</h3>
+        <ul id="recordList"></ul>
+    </div>
+</div>
+
+<script>
+    async function fetchRecords() {
+        const kioskId = document.getElementById('kioskId').value;
+        const from = document.getElementById('fromTime').value; // Returns YYYY-MM-DDTHH:mm
+        const to = document.getElementById('toTime').value;
+
+        if (!kioskId || !from || !to) {
+            alert("Please provide Kiosk ID and both time ranges.");
+            return;
+        }
+
+        // NOTE: The URL must include /admin because of the @RequestMapping("/admin")
+        const url = `/admin/api/logs?kioskId=${encodeURIComponent(kioskId)}&from=${from}&to=${to}`;
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Server error");
+            
+            const data = await response.json();
+            const list = document.getElementById('recordList');
+            
+            list.innerHTML = data.length > 0 
+                ? data.map(item => `
+                    <li>
+                        <strong>User:</strong> ${item.userId} | 
+                        <strong>Time:</strong> ${new Date(item.timestamp).toLocaleString()}
+                    </li>`).join('')
+                : "<li>No records found for this range.</li>";
+
+        } catch (error) {
+            console.error("Fetch error:", error);
+            alert("Connection failed. Ensure the server is running and parameters are correct.");
+        }
+    }
+</script>
+</body>
+</html>
